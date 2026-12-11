@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>健保藥品給付規定檢索</title>
+<meta name="description" content="全民健康保險藥品給付規定全文檢索：依藥品、疾病、同義詞搜尋條文與上層規定。">
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1d2430;--muted:#667085;--line:#e3e6eb;--accent:#1f5fae;--accent-soft:#e8f0fb;--del:#b42318;--side:340px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.7}
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;transition:padding .15s}
+header h1{font-size:16px;margin:0;white-space:nowrap}
+header h1 small{font-weight:400;color:var(--muted);margin-left:6px;font-size:12.5px}
+#q{flex:1 1 320px;min-width:200px;font-size:16px;padding:8px 12px;border:1.5px solid #c9cfd8;border-radius:8px;outline:none}
+#q:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.opts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13.5px;color:#344054}
+.opts label{display:flex;gap:4px;align-items:center;cursor:pointer;white-space:nowrap}
+.opts label.dis{color:#98a2b3;cursor:not-allowed}
+.opts select,.opts input[type=text]{font-size:13.5px;padding:3px 6px;border:1px solid #c9cfd8;border-radius:6px}
+#dateCustom{width:96px;display:none}
+#legend{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+#legend:empty{display:none}
+#expandHdr{display:none}
+header.compact{padding:6px 16px}
+header.compact .opts,header.compact #legend,header.compact h1 small{display:none}
+header.compact #expandHdr{display:inline-block}
+header.compact #q{padding:5px 10px;font-size:15px}
+.chip{font-size:13px;padding:1px 10px;border-radius:999px}
+.layout{display:flex;height:calc(100vh - var(--hh,64px))}
+nav{width:var(--side);flex:0 0 var(--side);overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:8px 6px 40px}
+body.navhidden nav{display:none}
+main{flex:1;overflow:auto;padding:18px 26px 80px;min-width:0}
+.toc ul{list-style:none;margin:0;padding-left:14px}
+.toc>ul{padding-left:0}
+.toc .row{display:flex;align-items:flex-start;gap:2px;padding:2px 4px;border-radius:5px;cursor:pointer;font-size:13.5px;line-height:1.45}
+.toc .row:hover{background:#f0f2f5}
+.toc .row.active{background:var(--accent-soft);color:var(--accent)}
+.toc .tw{flex:0 0 16px;text-align:center;color:var(--muted);font-size:11px;padding-top:2px;user-select:none}
+.toc .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.toc .l1>.row .lbl{font-weight:700}
+.toc .del .lbl{color:#98a2b3;text-decoration:line-through}
+.toc li.closed>ul{display:none}
+.hint{color:var(--muted);font-size:14px}
+.welcome{max-width:900px}
+.welcome h2{margin-top:0}
+.welcome kbd{background:#eef0f3;border:1px solid #d0d5dd;border-radius:4px;padding:0 5px;font-size:12px}
+.verbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.summary{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-bottom:12px}
+.summary b{font-size:17px}
+.group{margin:18px 0 6px;padding:4px 10px;background:#eef2f7;border-left:4px solid var(--accent);font-weight:700;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between}
+.group .cnt{font-weight:400;color:var(--muted);font-size:13px}
+.group.closed+.gbody{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.crumb{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center}
+.crumb a{color:var(--muted);text-decoration:none;cursor:pointer;border-bottom:1px dotted #aab}
+.crumb a:hover{color:var(--accent)}
+.crumb .sep{color:#c0c5cf}
+.ctx{margin:6px 0 4px;border-left:3px solid #d0d5dd;padding:2px 10px;background:#fafbfc;border-radius:0 6px 6px 0;font-size:13.5px;color:#475467}
+.ctx summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+.ctx .ctxt{font-weight:600;color:#344054;margin-top:4px}
+.ctx p{margin:2px 0}
+h3.ttl{font-size:16px;margin:6px 0 4px;line-height:1.5}
+.node-del h3.ttl{color:#98a2b3;text-decoration:line-through}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.tag{font-size:12px;padding:0 8px;border-radius:999px;background:#f2f4f7;color:#475467;border:1px solid #e4e7ec;text-decoration:none;white-space:nowrap}
+a.tag:hover{background:var(--accent-soft);color:var(--accent);border-color:#bcd0ee}
+.tag.warn{background:#fff6e5;color:#93370d;border-color:#fedf89}
+.tag.delt{background:#fef3f2;color:var(--del);border-color:#fecdca}
+.tag.new{background:#ecfdf3;color:#067647;border-color:#abefc6}
+.tag.mod{background:#eff8ff;color:#175cd3;border-color:#b2ddff}
+.paras p{margin:3px 0}
+.paras p.i1{padding-left:1.2em}.paras p.i2{padding-left:2.4em}.paras p.i3{padding-left:3.6em}.paras p.i4{padding-left:4.8em}
+.btn{font-size:13px;padding:2px 10px;border:1px solid #c9cfd8;background:#fff;border-radius:6px;cursor:pointer;color:#344054}
+.btn:hover{background:#f2f4f7}
+.btn.on{background:var(--accent-soft);border-color:#bcd0ee;color:var(--accent)}
+.sub{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
+.browse .node{margin:0 0 4px}
+.browse .node .node{margin-left:16px;padding-left:10px;border-left:2px solid #eef0f3}
+.browse .lv1>h3.ttl{font-size:20px;border-bottom:2px solid var(--line);padding-bottom:4px}
+.more{display:block;margin:16px auto;font-size:14px;padding:6px 18px}
+.syninfo{font-size:13px;color:#475467;margin:-4px 0 8px;line-height:1.6}
+table.syn{border-collapse:collapse;font-size:13px;width:100%}
+table.syn td,table.syn th{border:1px solid var(--line);padding:3px 8px;vertical-align:top;text-align:left}
+table.syn th{background:#f2f4f7}
+mark{padding:0 1px;border-radius:3px;color:inherit}
+mark.k0{background:#fff176;box-shadow:inset 0 -2px #e5b800}
+mark.k1{background:#9ee8ff;box-shadow:inset 0 -2px #0b84a5;text-decoration:underline dashed #0b84a5}
+mark.k2{background:#ffc2d9;box-shadow:inset 0 -2px #c11c5e;text-decoration:underline double #c11c5e}
+mark.k3{background:#b9f6ca;box-shadow:inset 0 -2px #1b8a3c;text-decoration:underline dotted #1b8a3c}
+mark.k4{background:#ffd8a8;box-shadow:inset 0 -2px #d9480f;text-decoration:underline wavy #d9480f}
+mark.k5{background:#e0ccff;box-shadow:inset 0 -2px #6b3fbf}
+mark sup{font-size:9px;font-weight:700;margin-left:1px;vertical-align:super;line-height:0}
+.chip.k0{background:#fff176;border:1px solid #e5b800}.chip.k1{background:#9ee8ff;border:1px dashed #0b84a5}
+.chip.k2{background:#ffc2d9;border:3px double #c11c5e}.chip.k3{background:#b9f6ca;border:1px dotted #1b8a3c}
+.chip.k4{background:#ffd8a8;border:1px solid #d9480f}.chip.k5{background:#e0ccff;border:1px solid #6b3fbf}
+#topbtn{position:fixed;right:18px;bottom:18px;display:none;z-index:30}
+.fatal{max-width:720px;margin:60px auto;background:#fff;border:1px solid #fecdca;border-radius:12px;padding:20px 24px}
+@media (max-width:860px){
+  html,body{height:auto}
+  header{padding:8px 10px;gap:6px 8px}
+  header.compact{padding:5px 10px}
+  header.compact h1{display:none}
+  #q{flex-basis:100%;order:3}
+  header.compact #q{flex:1 1 0;order:0;min-width:0}
+  #expandHdr{padding:2px 8px}
+  .paras p.i1{padding-left:.8em}.paras p.i2{padding-left:1.6em}.paras p.i3{padding-left:2.4em}.paras p.i4{padding-left:3em}
+  .card{padding:10px 12px}
+  .layout{display:block;height:auto}
+  nav{width:auto;max-height:45vh;border-right:0;border-bottom:1px solid var(--line);display:none}
+  body nav.open{display:block;position:fixed;top:var(--hh,56px);left:0;right:0;z-index:25;max-height:70vh;box-shadow:0 8px 24px rgba(16,24,40,.18)}
+  main{padding:12px;overflow:visible}
+}
+@media print{header,nav,#topbtn{display:none}.layout{display:block;height:auto}main{overflow:visible}}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <button class="btn" id="navtoggle" title="顯示／隱藏左側目錄">☰ 目錄</button>
+  <h1>健保藥品給付規定檢索<small id="verSmall"></small></h1>
+  <input id="q" type="search" placeholder="輸入藥品或疾病，多個關鍵字以空格分隔（皆須符合），片語可加引號" autocomplete="off">
+  <button class="btn" id="expandHdr" title="展開篩選條件">篩選條件 ▾</button>
+  <div class="opts">
+    <label title="依條文括號內的生效/修訂日期篩選">修訂日期
+      <select id="date">
+        <option value="0">不限</option>
+        <option value="1150101">115 年起</option>
+        <option value="1140101">114 年起</option>
+        <option value="1130101">113 年起</option>
+        <option value="1120101">112 年起</option>
+        <option value="custom">自訂…</option>
+      </select>
+      <input id="dateCustom" type="text" placeholder="114/9/1">
+    </label>
+    <label id="lblChanged" title="只列出這次資料更新時新增或內容有修改的條文"><input type="checkbox" id="onlyChanged"> <span id="lblChangedTxt">只看本版變動</span></label>
+    <label><input type="checkbox" id="hideDel" checked> 隱藏刪除條目</label>
+    <label title="例：打 MM 會一併搜尋 多發性骨髓瘤／multiple myeloma／骨髓瘤；打類別名（如 BTK）會展開到成員藥"><input type="checkbox" id="useSyn" checked> 同義詞擴充</label>
+    <label title="不列出只因上層章節標題含關鍵字而被納入的條目"><input type="checkbox" id="directOnly"> 只看條文本身命中</label>
+  </div>
+  <div id="legend"></div>
+</header>
+<div class="layout">
+  <nav id="nav"><div class="toc" id="toc"></div></nav>
+  <main id="main"></main>
+</div>
+<button class="btn" id="topbtn">↑ 回頂端</button>
+
+<script>/* 健保藥品給付規定 — 共用核心（解析、資料結構、差異比對）
+ * 前台、後台、日後網頁版共用同一份。可在瀏覽器與 node 執行。
+ * 基本資料（base）：依編號排序的條目陣列 [{n:編號, t:標題, p0:起始頁, ps:[[頁, 段落文字]], dx?:手動刪除旗標(1/0)}]
+ */
+(function (root) {
+  'use strict';
+  const SCHEMA = 1;
+
+  // ---------- 規則（與 Python 原型一致） ----------
+  const MARK = /^(\d{1,2}[\.．、](?!\d)|[\(（]\d{1,2}[\)）]|\d{1,2}[\)）]|[一二三四五六七八九十]+、|[\(（][一二三四五六七八九十]+[\)）]|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]+\s*[\.．、](?![的與及、，])|[IVX]{1,4}\.\s?|[ivx]{1,5}\.|[A-Z][\.．、]\s?(?=\D)|[a-z][\.．\)）]\s|註|備註|說明|※|◎|[①-⑳]|•|●|■|□|-\s|第\s*\d+\s*節)/;
+  const HEAD = /^(\d{1,2}(?:\.\d{1,3})+)\s*(\.?)\s*(\S.*)$/;
+  const SEC = /^第\s*(\d+)\s*節\s*(.*)$/;
+  const CN = /^([一二三四五六七八九十]+)、/;
+  const BADSTART = /^([\d~～%\-xX×＜＞<>≥≤=±\/。，、,;；:：\)）]|mg|g\/|g(?![A-Za-z0-9_])|ml|mL|kg|mcg|μ|U(?![A-Za-z0-9_])|IU|ULN|公|毫|微|歲|個|週|天|年|次|倍|分|小時|％|cm|mm|m2|m²|L(?![A-Za-z0-9_])|dl|units?|之|項|條)/;
+  const VERSION_LINE = /^[\(（]\s*(\d{2,3})\s*[\.．]\s*(\d{1,2})\s*[\.．]\s*(\d{1,2})\s*更新\s*[\)）]/;
+  const ROOT_TITLE = '藥品給付規定通則';
+  const DATE = /(\d{2,3})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})/g;
+
+  const addtxt = (prev, nxt) =>
+    (prev && /[A-Za-z0-9,;:]$/.test(prev) && /^[A-Za-z0-9(]/.test(nxt)) ? prev + ' ' + nxt : prev + nxt;
+  function titleOpen(t) {
+    const o = (t.match(/[\(（]/g) || []).length, c = (t.match(/[\)）]/g) || []).length;
+    return o > c || /[、，,；;及與或(（]$|[A-Za-z]$/.test(t);
+  }
+  const CN_DIG = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+  function cnToInt(s) {
+    if (s === '十') return 10;
+    if (s.startsWith('十')) return 10 + (CN_DIG[s[1]] || 0);
+    if (s.includes('十')) { const [a, b] = s.split('十'); return (CN_DIG[a] || 1) * 10 + (b ? CN_DIG[b] || 0 : 0); }
+    return CN_DIG[s] || 0;
+  }
+  // 編號排序鍵：通則=[0]，通則四=[0,4]，9.78=[9,78]
+  function numKey(n) {
+    if (n === '通則') return [0];
+    if (n.startsWith('通則')) return [0, cnToInt(n.slice(2))];
+    return n.split('.').map(Number);
+  }
+  function cmpKey(a, b) {
+    for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] - b[i];
+    return a.length - b.length;
+  }
+  const cmpNum = (a, b) => cmpKey(numKey(a), numKey(b));
+  function parentNum(n, has) {
+    if (n === '通則') return null;
+    if (n.startsWith('通則')) return has('通則') ? '通則' : null;
+    const parts = n.split('.');
+    for (let k = parts.length - 1; k >= 1; k--) { const p = parts.slice(0, k).join('.'); if (has(p)) return p; }
+    return null;
+  }
+
+  // ---------- PDF：由 pdf.js 文字項目重建行 ----------
+  // 部分 PDF 會把中文字擷取成外觀相同的「康熙部首／相容字」（如 ⾎→血、⽤→用、⼀→一），統一轉回標準字
+  // CJK 部首補充區（⻑→長、⺠→民…）沒有 NFKC 對應，依 Unicode 字元名稱建對照表；康熙部首與相容字用 NFKC
+  const RADSUP = new Map(); { const t = '⺁厂⺅亻⺆冂⺇几⺉刂⺊卜⺌小⺎兀⺐尢⺒巳⺓幺⺔彑⺖忄⺘扌⺙攵⺛旡⺜日⺝月⺞歺⺟母⺠民⺡氵⺢氺⺣灬⺤爫⺦丬⺧牛⺨犭⺩王⺬示⺭礻⺯糸⺰纟⺲罒⺶羊⺷羊⺹耂⺺肀⺻聿⺼月⺽臼⺾艹⺿艹⻀艹⻂衤⻄西⻅见⻆角⻇角⻈讠⻉贝⻋车⻌辶⻍辶⻎辶⻐钅⻑長⻒镸⻓长⻔门⻗雨⻘青⻙韦⻚页⻛风⻜飞⻝食⻟飠⻠饣⻢马⻣骨⻤鬼⻥鱼⻦鸟⻧卤⻨麦⻩黄⻪黾⻫斉⻬齐⻭歯⻮齿⻯竜⻰龙⻱龜⻲亀⻳龟'; for (let i = 0; i < t.length; i += 2) RADSUP.set(t[i], t[i + 1]); }
+  const COMPAT = /[\u2E80-\u2EFF\u2F00-\u2FDF\uF900-\uFAFF]/g;
+  const normChars = s => s.replace(COMPAT, c => RADSUP.get(c) || c.normalize('NFKC'));
+
+  // 依 PDF 內容串流順序重建（與表格儲存格順序一致）；y 明顯改變或 EOL 時換行，上下標不換行
+  function linesFromItems(items) {
+    const lines = [];
+    let cur = '', lastY = null, lastSize = 10, end = null;
+    const flush = () => { const t = normChars(cur).trim(); if (t) lines.push(t); cur = ''; end = null; };
+    for (const it of items) {
+      const x = it.transform[4], y = it.transform[5];
+      const size = Math.abs(it.transform[0]) || Math.abs(it.transform[3]) || lastSize;
+      if (!it.str) { if (it.hasEOL) flush(); continue; }
+      if (lastY !== null && Math.abs(y - lastY) > Math.max(2, 0.45 * Math.min(size, lastSize))) flush();
+      if (end !== null && x - end > 0.8 * size && !/\s$/.test(cur) && !/^\s/.test(it.str)) cur += ' ';
+      cur += it.str; end = x + (it.width || 0); lastY = y; lastSize = size;
+      if (it.hasEOL) flush();
+    }
+    flush();
+    return lines;
+  }
+
+  /* 由逐頁文字行整理出條文行：去掉頁首(xxx.xx.xx更新)、頁碼，並在附表處停止
+   * pages: [{p:頁碼, lines:[...]}]；opts.appendixStart：附表起始頁（0=自動偵測，-1=不截斷） */
+  function cleanPages(pages, opts = {}) {
+    let version = null, seenSec = false, autoStart = 0;
+    const firstLines = [];
+    for (const pg of pages) {
+      const content = pg.lines.map(s => s.trim()).filter(s => s && !VERSION_LINE.test(s) && s !== String(pg.p));
+      for (const s of pg.lines) { const m = s.trim().match(VERSION_LINE); if (m && !version) version = `${m[1]}.${m[2]}.${m[3]}`; }
+      if (!autoStart && seenSec && content.length && /^附表/.test(content[0])) autoStart = pg.p;
+      if (content.some(s => SEC.test(s))) seenSec = true;
+      firstLines.push(content);
+    }
+    const start = opts.appendixStart > 0 ? opts.appendixStart : (opts.appendixStart === -1 ? 0 : autoStart);
+    const raw = [];
+    outer: for (let i = 0; i < pages.length; i++) {
+      for (const s of firstLines[i]) {
+        if (start && pages[i].p >= start && s.startsWith('附表')) break outer;
+        raw.push([pages[i].p, s]);
+      }
+    }
+    return { raw, version, appendixAuto: autoStart, appendixUsed: start };
+  }
+
+  /* 純文字（貼上、.txt、舊版 .md）轉成行；支援頁碼標記 <!-- p206 --> 或 <!-- 第 206 頁 --> */
+  const PAGE_MARK = /^<!--\s*(?:第\s*)?p?\s*(\d+)\s*頁?\s*-->$/i;
+  function textToPages(text) {
+    const pages = []; let cur = { p: 0, lines: [] }; pages.push(cur);
+    let dropped = 0;
+    for (const ln of normChars(text).replace(/\r/g, '').split('\n')) {
+      const s = ln.trim();
+      const m = s.match(PAGE_MARK);
+      if (m) { cur = { p: +m[1], lines: [] }; pages.push(cur); continue; }
+      if (/^<!--.*-->$/.test(s)) continue;
+      if (/^#{1,6}\s/.test(s) || /^>\s/.test(s)) { dropped++; continue; }
+      if (/^\d{1,3}$/.test(s)) continue;          // 疑似頁碼
+      cur.lines.push(s);
+    }
+    return { pages: pages.filter(p => p.lines.length), dropped };
+  }
+
+  /* 啟發式解析（PDF／貼上文字／docx）
+   * raw: [[頁, 行]]
+   * opts.fragment：片段模式（部分更新），opts.existing：現有編號 Set
+   * opts.joinLines：是否把 PDF 斷行合併成段落（docx 為 false） */
+  function parseRaw(raw, opts = {}) {
+    const frag = !!opts.fragment, join = opts.joinLines !== false;
+    const existing = opts.existing || new Set();
+    const nodes = [], rejected = [], preamble = [];
+    const tupStr = t => t.join('.');
+    let cur = null, secNum = null, lastTup = null, mode = null;
+    let accepted = new Set();
+    const cmpT = (a, b) => cmpKey(a, b);
+    if (!frag) { cur = { n: '通則', t: ROOT_TITLE, p0: raw.length ? raw[0][0] : 0, ps: [], open: false }; nodes.push(cur); mode = 'tz'; }
+    const startSection = (n) => {
+      secNum = n; lastTup = [n];
+      accepted = new Set([String(n)]);
+      if (frag) for (const e of existing) if (e.split('.')[0] === String(n) && !e.startsWith('通則')) accepted.add(e);
+    };
+    for (const [p, s] of raw) {
+      const m = s.match(SEC);
+      if (m) {
+        startSection(+m[1]); mode = 'sec';
+        cur = { n: String(+m[1]), t: s, p0: p, ps: [], open: false }; nodes.push(cur); accepted.add(cur.n);
+        continue;
+      }
+      if (secNum === null) {
+        if (s === ROOT_TITLE || s.replace(/\s/g, '') === ROOT_TITLE) {
+          if (frag) { cur = { n: '通則', t: ROOT_TITLE, p0: p, ps: [], open: false }; nodes.push(cur); mode = 'tz'; }
+          continue;
+        }
+        const mc = s.match(CN);
+        if (mc && (!frag || mode === 'tz' || !cur)) {
+          mode = 'tz';
+          cur = { n: '通則' + mc[1], t: s, p0: p, ps: [], open: false }; nodes.push(cur);
+          continue;
+        }
+        if (frag && !cur) {
+          const mh0 = s.match(HEAD);
+          if (mh0) startSection(+mh0[1].split('.')[0]);
+          else { preamble.push([p, s]); continue; }
+        }
+      }
+      if (secNum !== null) {
+        const mh = s.match(HEAD);
+        if (mh) {
+          const tup = mh[1].split('.').map(Number);
+          // 片段可跨節：編號屬於另一個已存在的節時，切換到該節
+          if (frag && tup[0] !== secNum && tup.length >= 2 && existing.has(String(tup[0])) && !BADSTART.test(mh[3])) startSection(tup[0]);
+          const title = mh[3], explicitDot = mh[2] === '.';
+          let ok = tup[0] === secNum && tup.length >= 2 && cmpT(tup, lastTup) > 0 &&
+            (!BADSTART.test(title) || (explicitDot && /^\d+%/.test(title))) && tup.length <= 6;
+          let par = tup.slice(0, -1);
+          if (ok && !accepted.has(tupStr(par))) {
+            let anc = par;
+            while (anc.length && !accepted.has(tupStr(anc))) anc = anc.slice(0, -1);
+            if (!anc.length) ok = false;
+            else { rejected.push({ type: 'implicit-parent', p, s }); par = anc; }
+          }
+          if (ok) {
+            let prev = 0;
+            for (const a of accepted) {
+              const at = a.split('.').map(Number);
+              if (at.length === tup.length && tupStr(at.slice(0, -1)) === tupStr(par)) prev = Math.max(prev, at[at.length - 1]);
+            }
+            if (tup[tup.length - 1] > prev + 12) ok = false;
+          }
+          if (ok) {
+            cur = { n: mh[1], t: s, p0: p, ps: [], open: titleOpen(s) };
+            nodes.push(cur); accepted.add(mh[1]); lastTup = tup;
+            continue;
+          } else rejected.push({ type: 'reject', p, s });
+        }
+      }
+      if (!cur) { preamble.push([p, s]); continue; }
+      if (join && cur.open && !MARK.test(s)) { cur.t = addtxt(cur.t, s); cur.open = titleOpen(cur.t); continue; }
+      cur.open = false;
+      const last = cur.ps[cur.ps.length - 1];
+      if (join && last && !MARK.test(s)) last[1] = addtxt(last[1], s);
+      else cur.ps.push([p, s]);
+    }
+    nodes.forEach(n => delete n.open);
+    return { base: nodes, rejected, preamble };
+  }
+
+  /* 明確格式（全文編輯／匯出的 .md）：
+   *   # 第9節 抗癌瘤藥物…      → 節
+   *   ## 9.78. Daratumumab…   → 條目（編號決定層級）
+   *   ## 四、注射藥品…          → 通則條目
+   *   <!-- p206 -->            → 之後內容的原 PDF 頁碼
+   *   其他每一行 = 一個段落 */
+  function isExplicit(text) {
+    return /^#{2,6}\s*(\d{1,2}(\.\d{1,3})+|[一二三四五六七八九十]+、)/m.test(text) || /^#\s*第\s*\d+\s*節/m.test(text);
+  }
+  function parseExplicit(text) {
+    const nodes = [], errors = [], preamble = [];
+    let page = 0, cur = null, ln = 0;
+    for (const line of normChars(text).replace(/\r/g, '').split('\n')) {
+      ln++;
+      const s = line.trim();
+      if (!s) continue;
+      const pm = s.match(PAGE_MARK);
+      if (pm) { page = +pm[1]; continue; }
+      if (/^<!--.*-->$/.test(s)) continue;
+      const hm = s.match(/^(#{1,6})\s*(.+)$/);
+      if (hm) {
+        const t = hm[2].trim();
+        let n = null;
+        const sm = t.match(SEC), dm = t.match(HEAD), cm = t.match(CN);
+        if (t.replace(/\s/g, '').startsWith(ROOT_TITLE)) n = '通則';
+        else if (sm) n = String(+sm[1]);
+        else if (dm) n = dm[1];
+        else if (cm) n = '通則' + cm[1];
+        if (!n) { errors.push({ line: ln, s, msg: '標題行開頭找不到編號（應為「第N節」「9.78.」或「四、」）' }); continue; }
+        cur = { n, t: n === '通則' ? ROOT_TITLE : t, p0: page, ps: [] };
+        nodes.push(cur);
+        continue;
+      }
+      if (!cur) { preamble.push([page, s]); continue; }
+      cur.ps.push([page, s]);
+    }
+    return { base: nodes, errors, preamble, rejected: [] };
+  }
+
+  // ---------- 由基本資料建立完整樹 ----------
+  function computeDates(text) {
+    let max = 0, m; DATE.lastIndex = 0;
+    while ((m = DATE.exec(text))) {
+      const y = +m[1], mo = +m[2], d = +m[3];
+      if (y >= 80 && y <= 120 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) max = Math.max(max, y * 10000 + mo * 100 + d);
+    }
+    return max;
+  }
+  function autoDeleted(b) {
+    return /刪除/.test(b.t) && b.ps.map(p => p[1]).join(' ').length < 40;
+  }
+  function finalize(base) {
+    const idx = new Map(base.map((b, i) => [b.n, i]));
+    const nodes = base.map((b, i) => ({
+      n: b.n, t: b.t, l: 1, pa: null, c: [], p0: b.p0 || 0,
+      p1: Math.max(b.p0 || 0, ...b.ps.map(p => p[0] || 0)),
+      md: computeDates(b.t + ' ' + b.ps.map(p => p[1]).join(' ')),
+      d: (b.dx === 1 || b.dx === 0) ? b.dx : (autoDeleted(b) ? 1 : 0),
+      dx: b.dx, ps: b.ps,
+    }));
+    nodes.forEach((n, i) => {
+      const pn = parentNum(n.n, x => idx.has(x));
+      if (pn !== null) { n.pa = idx.get(pn); nodes[n.pa].c.push(i); }
+    });
+    const setLevel = (i, l) => { nodes[i].l = l; nodes[i].c.forEach(c => setLevel(c, l + 1)); };
+    const fixP1 = i => { const n = nodes[i]; for (const c of n.c) { fixP1(c); n.p1 = Math.max(n.p1, nodes[c].p1); } };
+    nodes.forEach((n, i) => { if (n.pa === null) { setLevel(i, 1); fixP1(i); } });
+    return nodes;
+  }
+  const sortBase = base => base.slice().sort((a, b) => cmpNum(a.n, b.n));
+  function orderWarnings(base) {
+    const w = [];
+    for (let i = 1; i < base.length; i++) if (cmpNum(base[i - 1].n, base[i].n) >= 0) w.push(`編號順序異常：${base[i - 1].n} 之後出現 ${base[i].n}`);
+    const seen = new Set();
+    for (const b of base) { if (seen.has(b.n)) w.push(`編號重複：${b.n}`); seen.add(b.n); }
+    return w;
+  }
+  // 去除重複編號（保留最後一個並合併警告）
+  function dedupe(base) {
+    const m = new Map(); for (const b of base) m.set(b.n, b); return sortBase([...m.values()]);
+  }
+
+  // ---------- 匯出明確格式全文 ----------
+  function toCanonical(base, meta = {}) {
+    const out = [`<!-- 健保藥品給付規定 全文（可編輯）｜版本 ${meta.version || ''}｜格式：# 節、## 條目（以編號開頭）、每行一段、<!-- p頁碼 --> 標頁 -->`, ''];
+    let page = -1;
+    const mark = p => { p = p || 0; if (p !== page && !(page === -1 && p === 0)) { out.push(`<!-- p${p} -->`); page = p; } };
+    for (const b of base) {
+      mark(b.p0);
+      if (b.n === '通則') out.push(`# ${b.t}`);
+      else if (/^\d+$/.test(b.n)) out.push('', `# ${b.t}`);
+      else out.push(`## ${b.t}`);
+      for (const [p, t] of b.ps) { mark(p); out.push(t); }
+    }
+    return out.join('\n') + '\n';
+  }
+
+  // ---------- 差異比對 ----------
+  const normText = b => (b.t + '\n' + b.ps.map(p => p[1]).join('\n')).replace(/\s+/g, '');
+  function diffBase(oldB, newB) {
+    const om = new Map(oldB.map(b => [b.n, b])), nm = new Map(newB.map(b => [b.n, b]));
+    const added = [], removed = [], changed = [], pageOnly = [], same = [];
+    for (const b of newB) {
+      const o = om.get(b.n);
+      if (!o) added.push(b.n);
+      else if (normText(o) !== normText(b) || (o.dx ?? null) !== (b.dx ?? null)) changed.push(b.n);
+      else if ((o.p0 || 0) !== (b.p0 || 0) || JSON.stringify(o.ps.map(p => p[0])) !== JSON.stringify(b.ps.map(p => p[0]))) pageOnly.push(b.n);
+      else same.push(b.n);
+    }
+    for (const b of oldB) if (!nm.has(b.n)) removed.push(b.n);
+    return { added, removed, changed, pageOnly, same, om, nm };
+  }
+  // 段落層級 LCS（標示新增/刪除段落）
+  function diffParas(a, b) {
+    const A = a.map(s => s.replace(/\s+/g, '')), B = b.map(s => s.replace(/\s+/g, ''));
+    const n = A.length, m = B.length;
+    const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const ops = []; let i = 0, j = 0;
+    while (i < n && j < m) {
+      if (A[i] === B[j]) { ops.push(['=', a[i]]); i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { ops.push(['-', a[i]]); i++; }
+      else { ops.push(['+', b[j]]); j++; }
+    }
+    while (i < n) ops.push(['-', a[i++]]);
+    while (j < m) ops.push(['+', b[j++]]);
+    return ops;
+  }
+  // 字元層級差異（用於成對修改的段落）；過長時回傳 null
+  function diffChars(a, b) {
+    const n = a.length, m = b.length;
+    if (n * m > 400000) return null;
+    const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const ops = []; let i = 0, j = 0;
+    const push = (t, c) => { const l = ops[ops.length - 1]; if (l && l[0] === t) l[1] += c; else ops.push([t, c]); };
+    while (i < n && j < m) {
+      if (a[i] === b[j]) { push('=', a[i]); i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { push('-', a[i]); i++; }
+      else { push('+', b[j]); j++; }
+    }
+    while (i < n) push('-', a[i++]);
+    while (j < m) push('+', b[j++]);
+    return ops;
+  }
+
+  // ---------- 部分更新：把片段套用到現有資料 ----------
+  function applyFragment(base, frag, opts = {}) {
+    const m = new Map(base.map(b => [b.n, { ...b }]));
+    const report = { replaced: [], added: [], removedChildren: [] };
+    const fragNums = new Set(frag.map(f => f.n));
+    for (const f of frag) {
+      const old = m.get(f.n);
+      if (old) {
+        const p0 = f.p0 || old.p0 || 0;
+        m.set(f.n, { n: f.n, t: f.t, p0, ps: f.ps.map(([p, t]) => [p || p0, t]), ...(old.dx !== undefined ? { dx: old.dx } : {}) });
+        report.replaced.push(f.n);
+        if (opts.removeMissingChildren) {
+          for (const k of [...m.keys()]) {
+            if (k !== f.n && k.startsWith(f.n + '.') && !fragNums.has(k)) { m.delete(k); report.removedChildren.push(k); }
+          }
+        }
+      } else {
+        const p0 = f.p0 || 0;   // 無頁碼資訊時不顯示 PDF 連結，避免連到錯誤頁
+        m.set(f.n, { n: f.n, t: f.t, p0, ps: f.ps.map(([p, t]) => [p || p0, t]) });
+        report.added.push(f.n);
+      }
+    }
+    return { base: sortBase([...m.values()]), report };
+  }
+
+  // 來源沒有頁碼（Word、純文字）時，沿用原資料的頁碼：條目沿用原起始頁，段落依相同文字對應，其餘沿用前一段
+  function inheritPages(newBase, oldBase) {
+    const om = new Map(oldBase.map(b => [b.n, b]));
+    let n = 0;
+    const out = newBase.map(b => {
+      const o = om.get(b.n);
+      if (!o || (b.p0 && b.ps.every(p => p[0]))) return b;
+      const byText = new Map(o.ps.map(p => [p[1].replace(/\s+/g, ''), p[0]]));
+      const p0 = b.p0 || o.p0 || 0;
+      let last = p0;
+      const ps = b.ps.map(([p, t]) => { const q = p || byText.get(t.replace(/\s+/g, '')) || last; last = q; return [q, t]; });
+      n++;
+      return { ...b, p0, ps };
+    });
+    return { base: out, count: n };
+  }
+  const hasPages = base => base.some(b => b.p0);
+
+  // ---------- 同義詞 ----------
+  // 群組：{k:'d'疾病|'c'類別, n:名稱, s:[同義寫法], m:[成員藥], x:[排除前綴]}
+  function synTerms(g) { return g.k === 'c' ? [...g.s, ...g.m] : [g.n, ...g.s]; }
+  function synTriggers(g) { return [g.n, ...g.s]; }
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const synNorm = s => String(s).toLowerCase().replace(/[\s\-－_]/g, '');
+  // 英文縮寫（2–8 字元、至少 2 個大寫）只比對完整字詞且區分大小寫，例如 MM 不會命中 mmHg
+  const isAbbr = t => /^[A-Za-z0-9\-]{2,8}$/.test(t) && (t.match(/[A-Z]/g) || []).length >= 2;
+  function termRe(t, x) {
+    const pre = (x || []).filter(Boolean).map(p => `(?<!${escRe(p)})`).join('');
+    const body = [...t].filter(c => !/\s/.test(c)).map(escRe).join('\\s*');
+    if (isAbbr(t)) return new RegExp(pre + '(?<![A-Za-z])' + body + '(?![A-Za-z])', 'g');
+    return new RegExp(pre + body, 'gi');
+  }
+  function uniqTerms(list) { const seen = new Set(), out = []; for (const t of list) { const d = synNorm(t); if (d && !seen.has(d)) { seen.add(d); out.push(t); } } return out; }
+  function groupRes(g) { return uniqTerms(synTerms(g)).map(t => termRe(t, g.x)); }
+
+  const API = {
+    SCHEMA, MARK, HEAD, SEC, CN, BADSTART, VERSION_LINE, ROOT_TITLE,
+    linesFromItems, cleanPages, textToPages, parseRaw, isExplicit, parseExplicit,
+    finalize, sortBase, dedupe, orderWarnings, toCanonical, diffBase, diffParas, diffChars, applyFragment,
+    numKey, cmpNum, parentNum, computeDates, autoDeleted, synTerms, synTriggers, normText,
+    normChars, escRe, synNorm, isAbbr, termRe, uniqTerms, groupRes, inheritPages, hasPages,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.NHICore = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+// 每次載入都取最新資料（避免網站快取住舊版 nhi_data.js）
+document.write('<script src="nhi_data.js?t=' + Date.now() + '"><\/script>');
+</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const main = $('#main');
+const DATA = window.NHI_DATA;
+if (!DATA || !Array.isArray(DATA.base)) {
+  document.body.innerHTML = `<div class="fatal"><h2>找不到資料檔 nhi_data.js</h2>
+  <p>前台需要和 <code>nhi_data.js</code> 放在同一個資料夾。請確認：</p>
+  <ol><li>資料夾裡有 <code>nhi_data.js</code>（檔名需完全相同）</li><li>本檔與 nhi_data.js 沒有被分開移動</li></ol>
+  </div>`;
+  throw new Error('nhi_data.js missing');
+}
+const META = DATA.meta || {};
+const PDF_FILE = META.pdf || '';
+const D = NHICore.finalize(DATA.base);
+const SYN = DATA.syn || [];
+const KCOL = 6, SUPS = ['①','②','③','④','⑤','⑥'];
+const CH = META.changes || null;
+const ADDED = new Set(CH ? CH.added : []), CHANGED = new Set(CH ? CH.changed : []);
+const store = { get(k, d) { try { const v = localStorage.getItem('nhi_front_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('nhi_front_' + k, JSON.stringify(v)); } catch (e) {} } };
+
+// ---------- helpers ----------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const fmtDate = v => v ? `${Math.floor(v/10000)}/${Math.floor(v/100)%100}/${v%100}` : '';
+const ANC = D.map((n, i) => { const a = []; let p = n.pa; while (p !== null) { a.unshift(p); p = D[p].pa; } return a; });
+const ancestors = i => ANC[i];
+const hasText = i => D[i].ps.length > 0;
+const shortT = (t, n = 38) => t.length > n ? t.slice(0, n) + '…' : t;
+const tocLabel = t => t.replace(/[\(（]\s*\d{2,3}\s*\/[\d\/、，,\s]*(?:刪除)?[\)）]?\s*$/, '').replace(/[\(（]\s*\d{2,3}\s*\/[\d\/、，,\s]*[\)）]/g, '').replace(/[：:]\s*$/, '').trim() || t;
+function pdfLink(p0, p1) {
+  if (!p0 || !PDF_FILE) return '';
+  const lab = p0 === p1 || !p1 ? `原 PDF 第 ${p0} 頁` : `原 PDF 第 ${p0}–${p1} 頁`;
+  return `<a class="tag" href="${encodeURI(PDF_FILE)}#page=${p0}" target="_blank" title="開啟原始 PDF（${esc(PDF_FILE)} 需與本檔在同一資料夾）">📄 ${lab}</a>`;
+}
+function indentClass(t) {
+  if (/^[一二三四五六七八九十]+、/.test(t)) return '';
+  if (/^[\(（][一二三四五六七八九十]+[\)）]/.test(t)) return 'i1';
+  if (/^\d{1,2}[\.．、]/.test(t)) return 'i1';
+  if (/^[\(（]\d{1,2}[\)）]|^\d{1,2}[\)）]/.test(t)) return 'i2';
+  if (/^[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]+|^[IVX]{1,4}\.\s?/.test(t)) return 'i3';
+  if (/^[ivx]{1,5}\.|^[a-z][\.\)）]/.test(t)) return 'i4';
+  return '';
+}
+
+// ---------- 關鍵字與同義詞 ----------
+let KW = [];
+const norm = NHICore.synNorm;
+const termRe = NHICore.termRe;
+function findGroup(k) { const nk = norm(k); return SYN.find(g => NHICore.synTriggers(g).some(t => norm(t) === nk)); }
+function makeKw(k) {
+  const g = $('#useSyn').checked ? findGroup(k) : null;
+  if (!g) return { raw: k, res: [termRe(k, [])], grp: null, terms: [k] };
+  const terms = NHICore.uniqTerms(NHICore.synTerms(g));
+  return { raw: k, res: terms.map(t => termRe(t, g.x)), grp: g.n, terms, cls: g.k === 'c' };
+}
+let PHRASES = null;
+function tokenize(raw) {
+  if (!PHRASES) { PHRASES = new Set(); SYN.forEach(g => [g.n, ...g.s, ...(g.m || [])].forEach(d => { if (/\s/.test(d.trim())) PHRASES.add(d.toLowerCase().replace(/\s+/g, ' ')); })); }
+  const out = [], words = []; const re = /"([^"]+)"|“([^”]+)”|「([^」]+)」|(\S+)/g; let m;
+  while ((m = re.exec(raw))) { if (m[4]) words.push(m[4]); else out.push((m[1] || m[2] || m[3]).trim()); }
+  for (let i = 0; i < words.length; i++) {
+    let took = false;
+    for (let j = Math.min(words.length, i + 5); j > i + 1; j--) {
+      const ph = words.slice(i, j).join(' ');
+      if (PHRASES.has(ph.toLowerCase())) { out.push(ph); i = j - 1; took = true; break; }
+    }
+    if (!took) out.push(words[i]);
+  }
+  return [...new Set(out.filter(Boolean))];
+}
+function hl(text) {
+  if (!KW.length) return esc(text);
+  const rs = [];
+  KW.forEach((k, ki) => { for (const re of k.res) { re.lastIndex = 0; let m; while ((m = re.exec(text))) { if (!m[0].length) { re.lastIndex++; continue; } rs.push([m.index, m.index + m[0].length, ki]); } } });
+  if (!rs.length) return esc(text);
+  rs.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  let out = '', pos = 0;
+  for (const [s, e, ki] of rs) { if (s < pos) continue; out += esc(text.slice(pos, s)) + `<mark class="k${ki % KCOL}">${esc(text.slice(s, e))}<sup>${SUPS[ki % KCOL]}</sup></mark>`; pos = e; }
+  return out + esc(text.slice(pos));
+}
+const test = (k, s) => k.res.some(re => { re.lastIndex = 0; return re.test(s); });
+
+// ---------- 目錄 ----------
+function buildToc() {
+  const hide = $('#hideDel').checked;
+  const mk = i => {
+    const n = D[i]; if (hide && n.d) return '';
+    const kids = n.c.map(mk).join('');
+    return `<li class="l${n.l} ${n.d ? 'del' : ''} closed" data-i="${i}">
+      <div class="row" data-i="${i}"><span class="tw">${kids ? '▸' : ''}</span><span class="lbl" title="${esc(n.t)}">${esc(tocLabel(n.t))}</span></div>
+      ${kids ? `<ul>${kids}</ul>` : ''}</li>`;
+  };
+  const roots = D.map((n, i) => n.pa === null ? i : -1).filter(i => i >= 0);
+  $('#toc').innerHTML = `<ul>${roots.map(mk).join('')}</ul>`;
+}
+$('#toc').addEventListener('click', e => {
+  const row = e.target.closest('.row'); if (!row) return;
+  const li = row.parentElement;
+  const tw = row.querySelector('.tw');
+  if (e.target.classList.contains('tw') && li.querySelector(':scope>ul')) {
+    li.classList.toggle('closed'); tw.textContent = li.classList.contains('closed') ? '▸' : '▾'; return;
+  }
+  if (li.querySelector(':scope>ul') && li.classList.contains('closed')) { li.classList.remove('closed'); tw.textContent = '▾'; }
+  $('#q').value = ''; KW = []; renderLegend([]);
+  showBrowse(+row.dataset.i);
+  if (innerWidth <= 860) $('#nav').classList.remove('open');
+});
+function markToc(i) {
+  document.querySelectorAll('#toc .row.active').forEach(r => r.classList.remove('active'));
+  const row = document.querySelector(`#toc .row[data-i="${i}"]`); if (!row) return;
+  row.classList.add('active');
+  let li = row.parentElement.parentElement.closest('li');
+  while (li) { li.classList.remove('closed'); const tw = li.querySelector(':scope>.row>.tw'); if (tw && tw.textContent) tw.textContent = '▾'; li = li.parentElement.closest('li'); }
+  row.scrollIntoView({ block: 'nearest' });
+}
+
+// ---------- 共用呈現 ----------
+function crumbHtml(i, includeSelf) {
+  const a = ancestors(i).slice(); if (includeSelf) a.push(i);
+  if (!a.length) return '';
+  return `<div class="crumb">${a.map(j => `<a data-go="${j}" title="${esc(D[j].t)}">${esc(shortT(D[j].t, 30))}</a>`).join('<span class="sep">›</span>')}</div>`;
+}
+function ctxHtml(i) {
+  const a = ancestors(i).filter(hasText);
+  if (!a.length) return '';
+  const total = a.reduce((s, j) => s + D[j].ps.reduce((x, p) => x + p[1].length, 0), 0);
+  const inner = a.map(j => `<div class="ctxt">${hl(D[j].t)}</div>${D[j].ps.map(p => `<p class="${indentClass(p[1])}">${hl(p[1])}</p>`).join('')}`).join('');
+  return `<details class="ctx" ${total <= 450 ? 'open' : ''}><summary>上層章節的共通說明（${a.length} 段，${total} 字）</summary>${inner}</details>`;
+}
+function metaHtml(i, extra = '') {
+  const n = D[i];
+  return `<div class="meta">${pdfLink(n.p0, n.p1)}${n.md ? `<span class="tag" title="條文中括號標示的最近日期">最近修訂 ${fmtDate(n.md)}</span>` : ''}${ADDED.has(n.n) ? '<span class="tag new">本版新增</span>' : ''}${CHANGED.has(n.n) ? '<span class="tag mod">本版修改</span>' : ''}${n.d ? '<span class="tag delt">已刪除</span>' : ''}${extra}</div>`;
+}
+const parasHtml = i => D[i].ps.length ? `<div class="paras">${D[i].ps.map(p => `<p class="${indentClass(p[1])}">${hl(p[1])}</p>`).join('')}</div>` : '';
+function subtreeHtml(i, hide) {
+  const n = D[i]; if (hide && n.d) return '';
+  return `<div class="node lv${n.l} ${n.d ? 'node-del' : ''}" id="n${i}"><h3 class="ttl">${hl(n.t)}</h3>${metaHtml(i)}${parasHtml(i)}${n.c.map(c => subtreeHtml(c, hide)).join('')}</div>`;
+}
+main.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { $('#q').value = ''; KW = []; renderLegend([]); showBrowse(+g.dataset.go); return; }
+  const ex = e.target.closest('[data-expand]');
+  if (ex) {
+    const i = +ex.dataset.expand, box = ex.parentElement.querySelector('.sub');
+    if (box.innerHTML) { box.innerHTML = ''; ex.textContent = ex.dataset.label; }
+    else { box.innerHTML = D[i].c.map(c => subtreeHtml(c, $('#hideDel').checked)).join(''); ex.textContent = '收合子條目'; }
+    return;
+  }
+  const gr = e.target.closest('.group'); if (gr) gr.classList.toggle('closed');
+});
+
+// ---------- 瀏覽 ----------
+function showBrowse(i) {
+  const hide = $('#hideDel').checked;
+  main.innerHTML = `<div class="browse">${crumbHtml(i, false)}${ctxHtml(i)}${subtreeHtml(i, hide) || '<p class="hint">此條目已刪除（取消「隱藏刪除條目」即可顯示）。</p>'}</div>`;
+  scrollTop0(); markToc(i);
+}
+
+// ---------- 搜尋 ----------
+function dateThreshold() {
+  const v = $('#date').value;
+  if (v !== 'custom') return +v;
+  const m = $('#dateCustom').value.trim().match(/^(\d{2,3})\D+(\d{1,2})(?:\D+(\d{1,2}))?$/);
+  return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+(m[3] || 1)) : 0;
+}
+let RESULTS = [], SHOWN = 0;
+const PAGE = 40;
+function runSearch() {
+  const raw = $('#q').value.trim();
+  const kws = tokenize(raw);
+  KW = kws.map(makeKw);
+  const dt = dateThreshold(), hide = $('#hideDel').checked, direct = $('#directOnly').checked, onlyCh = $('#onlyChanged').checked;
+  if (!KW.length && !dt && !onlyCh) { renderLegend([]); showWelcome(); return; }
+  const res = [], counts = KW.map(() => 0);
+  for (let i = 0; i < D.length; i++) {
+    const n = D[i];
+    if (hide && (n.d || ancestors(i).some(j => D[j].d))) continue;
+    if (dt && n.md < dt) continue;
+    if (onlyCh && !ADDED.has(n.n) && !CHANGED.has(n.n)) continue;
+    if (!hasText(i) && n.c.length && !onlyCh) continue;
+    const own = n.t + '\n' + n.ps.map(p => p[1]).join('\n');
+    const anc = ancestors(i).map(j => D[j].t).join('\n');
+    let ok = true, viaAnc = false;
+    for (const k of KW) {
+      if (test(k, own)) continue;
+      if (!direct && test(k, anc)) { viaAnc = true; continue; }
+      ok = false; break;
+    }
+    if (!ok) continue;
+    KW.forEach((k, ki) => { if (test(k, own) || test(k, anc)) counts[ki]++; });
+    res.push({ i, viaAnc });
+  }
+  renderLegend(kws, counts);
+  RESULTS = res; SHOWN = 0;
+  const desc = [];
+  if (KW.length) desc.push(`關鍵字：${kws.map((k, ki) => `<span class="chip k${ki % KCOL}">${SUPS[ki % KCOL]} ${esc(k)}</span>`).join(' ＋ ')}`);
+  if (dt) desc.push(`修訂日期 ≥ ${fmtDate(dt)}`);
+  if (onlyCh) desc.push('只看本版變動');
+  const synInfo = KW.map((k, ki) => k.grp ? `<div class="syninfo"><span class="chip k${ki % KCOL}">${SUPS[ki % KCOL]} ${esc(k.raw)}</span> ${k.cls ? '類別展開' : '同義詞擴充'}為「${esc(k.grp)}」：${k.terms.map(esc).join('、')}</div>` : '').join('');
+  main.innerHTML = `<div class="summary"><b>${res.length} 條規定</b><span class="hint">${desc.join('　')}</span>
+    ${res.length ? '<button class="btn" id="collapseAll">全部群組收合/展開</button>' : ''}</div>${synInfo}<div id="rlist"></div>`;
+  if (!res.length) $('#rlist').innerHTML = '<p class="hint">找不到符合的條文。可試試：改用學名或商品名、減少關鍵字、取消日期篩選，或勾掉「只看條文本身命中」。</p>';
+  else {
+    renderMore();
+    $('#collapseAll').onclick = () => { const gs = [...document.querySelectorAll('.group')]; const close = gs.some(g => !g.classList.contains('closed')); gs.forEach(g => g.classList.toggle('closed', close)); };
+  }
+  scrollTop0();
+}
+const topOf = i => { let x = i; while (D[x].pa !== null) x = D[x].pa; return x; };
+function renderMore() {
+  const list = $('#rlist'); const old = list.querySelector('.more'); if (old) old.remove();
+  const end = Math.min(RESULTS.length, SHOWN + PAGE);
+  let html = '', lastTop = SHOWN > 0 ? topOf(RESULTS[SHOWN - 1].i) : -1;
+  let body = list.lastElementChild && list.lastElementChild.classList.contains('gbody') ? list.lastElementChild : null;
+  const groupCount = t => RESULTS.filter(r => topOf(r.i) === t).length;
+  for (let k = SHOWN; k < end; k++) {
+    const { i, viaAnc } = RESULTS[k], t = topOf(i);
+    if (t !== lastTop) {
+      if (html && body) { body.insertAdjacentHTML('beforeend', html); html = ''; }
+      list.insertAdjacentHTML('beforeend', `<div class="group">${esc(D[t].t)}<span class="cnt">${groupCount(t)} 條</span></div><div class="gbody"></div>`);
+      body = list.lastElementChild; lastTop = t;
+    }
+    html += cardHtml(i, viaAnc);
+  }
+  if (html && body) body.insertAdjacentHTML('beforeend', html);
+  SHOWN = end;
+  if (SHOWN < RESULTS.length) {
+    list.insertAdjacentHTML('beforeend', `<button class="btn more">再顯示 ${Math.min(PAGE, RESULTS.length - SHOWN)} 條（剩 ${RESULTS.length - SHOWN} 條）</button>`);
+    list.querySelector('.more').onclick = renderMore;
+  }
+}
+function cardHtml(i, viaAnc) {
+  const n = D[i];
+  const extra = viaAnc ? '<span class="tag warn" title="此條文本身不含全部關鍵字，因所屬上層章節標題含關鍵字而列出">因上層標題命中</span>' : '';
+  const kids = n.c.filter(c => !($('#hideDel').checked && D[c].d)).length;
+  const lab = `展開 ${kids} 個子條目`;
+  return `<div class="card ${n.d ? 'node-del' : ''}">${crumbHtml(i, false)}${ctxHtml(i)}
+    <h3 class="ttl">${hl(n.t)}</h3>${metaHtml(i, extra)}${parasHtml(i)}
+    ${kids ? `<button class="btn" data-expand="${i}" data-label="${lab}">${lab}</button><div class="sub"></div>` : ''}
+    <div style="margin-top:6px"><a class="tag" data-go="${i}" style="cursor:pointer">在目錄中瀏覽此條 →</a></div></div>`;
+}
+function renderLegend(kws, counts) {
+  $('#legend').innerHTML = kws.map((k, ki) => { const g = KW[ki] && KW[ki].grp; return `<span class="chip k${ki % KCOL}" title="${g ? esc('搜尋：' + KW[ki].terms.join('、')) : ''}">${SUPS[ki % KCOL]} ${esc(k)}${g && norm(g) !== norm(k) ? ` ≈ ${esc(g)}` : ''}${counts ? `　${counts[ki]} 條` : ''}</span>`; }).join('');
+  setHH();
+}
+
+// ---------- 首頁 ----------
+function versionText() {
+  const parts = [];
+  if (META.version) parts.push(`健保署 ${esc(META.version)} 更新版`);
+  if (META.updatedAt) parts.push(`資料更新於 ${new Date(META.updatedAt).toLocaleDateString('zh-TW')}`);
+  return parts.join('・');
+}
+function showWelcome() {
+  const secs = D.map((n, i) => n.pa === null ? i : -1).filter(i => i >= 0);
+  const chHtml = CH ? `<p>本版相較上一版：新增 <b>${CH.added.length}</b> 條、修改 <b>${CH.changed.length}</b> 條、移除 <b>${(CH.removed || []).length}</b> 條。勾選上方「只看本版變動」即可列出。</p>
+    ${(CH.removed || []).length ? `<details><summary>本版移除的條目（${CH.removed.length}）</summary><ul>${CH.removed.map(r => `<li>${esc(r.t || r.n)}</li>`).join('')}</ul></details>` : ''}` : '';
+  main.innerHTML = `<div class="welcome">
+  <div class="verbox"><b>資料版本</b>：${versionText() || '—'}　<span class="hint">來源：${esc(META.source || '—')}</span>${chHtml}</div>
+  <h2>使用說明</h2>
+  <p>• 在上方輸入<b>藥品（學名或商品名）或疾病</b>，例如 <code>daratumumab</code>、<code>Darzalex</code>、<code>骨髓瘤</code>。多個關鍵字以空格分隔代表「同時符合」；含空格的片語請加引號，例如 <code>"bone lesion"</code>。每個關鍵字用不同顏色與編號（①②③…）標示。</p>
+  <p>• 每筆結果顯示<b>整條最小條目</b>，上方附章節路徑與「上層章節的共通說明」，點路徑可跳到該章節瀏覽。</p>
+  <p>• 關鍵字若只出現在上層章節標題，子條目也會列出並標示「因上層標題命中」；勾選「只看條文本身命中」可排除。</p>
+  <p>• <b>同義詞擴充</b>：打縮寫或中英文病名會一起搜尋其他寫法（例如 <code>MM</code> → 多發性骨髓瘤／multiple myeloma）；打藥物類別（例如 <code>BTK</code>）會展開到成員藥。對照表見下方。</p>
+  <p>• 「修訂日期」依條文括號內的日期篩選；不輸入關鍵字只選日期，可列出近期新增或修訂的條文。</p>
+  <p>• 往下捲動時上方查詢列會自動收合，往上捲或點「篩選條件」即可展開；左上「☰ 目錄」可隱藏目錄，讓條文更寬。</p>
+  <p>• 點「📄 原 PDF 第 N 頁」可開啟原始 PDF 對照（<code>${esc(PDF_FILE || '原始 PDF')}</code> 需與本檔放在同一資料夾）。附表（申請表）未納入，請直接查原 PDF。</p>
+  <p class="hint">快捷鍵：<kbd>/</kbd> 跳到搜尋框，<kbd>Esc</kbd> 清除搜尋。文字由 PDF 自動擷取轉換，引用前請以原 PDF 為準。</p>
+  <h3>章節</h3><ul>${secs.map(i => `<li><a data-go="${i}" style="cursor:pointer;color:var(--accent)">${esc(D[i].t)}</a> ${D[i].p0 ? `<span class="hint">（p.${D[i].p0}–${D[i].p1}）</span>` : ''}</li>`).join('')}</ul>
+  <h3>同義詞表</h3>
+  <p class="hint">輸入下列任一詞（不分大小寫、可省略空格與連字號）會一起搜尋同一列的所有寫法；可用上方「同義詞擴充」關閉。英文縮寫只比對完整大寫字詞（例如 MM 不會命中 mmHg）。</p>
+  <details open><summary>同義詞（疾病、藥名等，${SYN.filter(g => g.k !== 'c').length} 組）</summary><table class="syn"><tr><th>名稱</th><th>一起搜尋的寫法</th><th>排除</th></tr>${SYN.filter(g => g.k !== 'c').map(g => `<tr><td>${esc(g.n)}</td><td>${g.s.map(esc).join('、')}</td><td>${(g.x || []).length ? '前面是「' + g.x.map(esc).join('」「') + '」時不算' : ''}</td></tr>`).join('')}</table></details>
+  <details open style="margin-top:8px"><summary>藥物類別（${SYN.filter(g => g.k === 'c').length} 組）— 打類別名會展開到成員藥；打單一藥名只搜該藥</summary><table class="syn"><tr><th>類別</th><th>類別寫法</th><th>展開的成員藥</th></tr>${SYN.filter(g => g.k === 'c').map(g => `<tr><td>${esc(g.n)}</td><td>${g.s.map(esc).join('、')}</td><td>${(g.m || []).map(esc).join('、') || '—'}</td></tr>`).join('')}</table></details></div>`;
+  markToc(-1); scrollTop0();
+}
+
+// ---------- 收合查詢列、目錄開關 ----------
+const hdr = $('#hdr');
+function setHH() { document.documentElement.style.setProperty('--hh', hdr.offsetHeight + 'px'); }
+let lastY = 0, lockUntil = 0;
+const scrollY_ = () => Math.max(main.scrollTop, window.scrollY || 0);
+function setCompact(v) {
+  if (hdr.classList.contains('compact') === v) return;
+  hdr.classList.toggle('compact', v); setHH(); lockUntil = Date.now() + 300;
+}
+function onScroll() {
+  const y = scrollY_(), dy = y - lastY; lastY = y;
+  $('#topbtn').style.display = y > 600 ? 'block' : 'none';
+  if (Date.now() < lockUntil) return;
+  if (y < 40) setCompact(false);
+  else if (dy > 4) { setCompact(true); if (document.activeElement === $('#q')) $('#q').blur(); }
+  else if (dy < -25) setCompact(false);
+}
+main.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('scroll', onScroll, { passive: true });
+$('#expandHdr').onclick = () => { setCompact(false); lockUntil = Date.now() + 1500; };
+$('#q').addEventListener('focus', () => setCompact(false));
+function scrollTop0() { main.scrollTop = 0; if (window.scrollY) window.scrollTo(0, 0); lastY = 0; setCompact(false); }
+$('#topbtn').onclick = () => { main.scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+function applyNav(hidden) { document.body.classList.toggle('navhidden', hidden); $('#navtoggle').classList.toggle('on', !hidden); }
+$('#navtoggle').onclick = () => {
+  if (innerWidth <= 860) { $('#nav').classList.toggle('open'); return; }
+  const hidden = !document.body.classList.contains('navhidden'); applyNav(hidden); store.set('navHidden', hidden);
+};
+applyNav(store.get('navHidden', false));
+
+// ---------- 事件 ----------
+let tmr;
+$('#q').addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(runSearch, 220); });
+$('#date').addEventListener('change', () => { $('#dateCustom').style.display = $('#date').value === 'custom' ? 'inline-block' : 'none'; runSearch(); });
+$('#dateCustom').addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(runSearch, 400); });
+$('#hideDel').addEventListener('change', () => { buildToc(); runSearch(); });
+['#directOnly', '#useSyn', '#onlyChanged'].forEach(s => $(s).addEventListener('change', runSearch));
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('#q') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
+  if (e.key === 'Escape' && document.activeElement === $('#q')) { $('#q').value = ''; runSearch(); }
+});
+addEventListener('resize', setHH);
+
+// ---------- 初始化 ----------
+$('#verSmall').textContent = META.version ? `${META.version} 更新版` : '';
+document.title = `健保藥品給付規定檢索${META.version ? '（' + META.version + '）' : ''}`;
+if (CH && (CH.added.length + CH.changed.length)) $('#lblChangedTxt').textContent = `只看本版變動（${CH.added.length + CH.changed.length}）`;
+else { $('#onlyChanged').disabled = true; $('#lblChanged').classList.add('dis'); $('#lblChanged').title = '目前資料沒有「本版變動」紀錄（第一次建立的資料，或尚未經後台更新）'; }
+buildToc(); setHH(); showWelcome();
+</script>
+</body>
+</html>
